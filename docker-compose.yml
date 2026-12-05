@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: erco-db
+    environment:
+      POSTGRES_USER: erco
+      POSTGRES_PASSWORD: erco123
+      POSTGRES_DB: erco
+    ports:
+      - "5433:5432"
+    volumes:
+      - erco_data:/var/lib/postgresql/data
+
+volumes:
+  erco_data:
