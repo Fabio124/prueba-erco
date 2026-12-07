@@ -45,33 +45,36 @@ def calcular_ee1( cantidad_kwh: float, tarifa_cu: float):
 # Returns:
 #     float: El costo total de energía eléctrica.
 
-def calcular_ee2(inyeccion_kwh:list[float], consumo_kwh: float, lista_precios_kwh: list[float]):
+def calcular_ee2(inyeccion_kwh:list[float], consumo_kwh: float, lista_precios_kwh: list[float])-> float:
     
         
         
     inyeccion_acumulada=0
     inyeccion_acumulada_real=0
-    excesos_acumulados=[]
+    excesos_acumulados=[] # Aquí guardamos el exceso acumulado.
     exceso_anterior=0
 
+    # Validamos que exista un precio para cada hora de inyección.
+    if len(inyeccion_kwh) != len(lista_precios_kwh):
+        raise ValueError("La cantidad de inyecciones y precios debe ser igual")
 
-    for inyeccion_hora in inyeccion_kwh :
-        inyeccion_acumulada+=inyeccion_hora
-        inyeccion_acumulada_real=max(0, inyeccion_acumulada-consumo_kwh)
-
+    
+    for inyeccion_hora in inyeccion_kwh : # Recorremos la inyección de cada hora.
         
-        excesos_acumulados.append(inyeccion_acumulada_real)
+        inyeccion_acumulada+=inyeccion_hora
+        exceso =max(0, inyeccion_acumulada-consumo_kwh)
+        excesos_acumulados.append(exceso)# Guardamos el exceso acumulado
        
 
     excesos = []
     for exceso_acumulado in excesos_acumulados:
-        exceso_hora=exceso_acumulado-exceso_anterior
+        exceso_hora=exceso_acumulado-exceso_anterior  # Calculamos cuánto exceso nuevo apareció en esta hora.
         exceso_anterior=exceso_acumulado
-        excesos.append(exceso_hora)
+        excesos.append(exceso_hora) # Guardamos el exceso correspondiente a esta hora.
            
     
-
-    precios_hora=lista_precios_kwh
+    # Calculamos el valor económico del EE2
+    precios_hora=lista_precios_kwh  
     ee2 = 0
 
     for cantidad, precio in zip(excesos, precios_hora):
