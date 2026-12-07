@@ -1,7 +1,6 @@
+from datetime import date
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from datetime import date
 from pydantic import BaseModel, Field
 
 from app import calculos
@@ -38,7 +37,10 @@ def calcular_factura(datos: FacturaRequest):
 
     try:
         # Consultamos las tarifas del servicio.
-        tarifa_cu, tarifa_c = consultas.obtener_tarifa(datos.id_service)
+        tarifa = consultas.obtener_tarifa(datos.id_service)
+        if tarifa is None:
+            raise HTTPException(status_code=404, detail="El servicio no existe")
+        tarifa_cu, tarifa_c = tarifa
 
         # Consultamos el consumo y la inyección del mes.
         consumo = consultas.obtener_consumo_total(
@@ -83,4 +85,4 @@ def calcular_factura(datos: FacturaRequest):
         }
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=422, detail=str(error))
