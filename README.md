@@ -1,6 +1,6 @@
 # Prueba técnica ERCO: facturación de energía
 Esta es mi solución a la prueba técnica de backend. Es una API hecha con Python, FastAPI y PostgreSQL que calcula la factura de energía de un servicio para un mes: EA, EC, EE1 y EE2
-Este proyecto se hace paso a paso, y se deja anotado al final qué supuestos tomé y qué le falta.
+Lo fui haciendo paso a paso y dejé anotado al final qué supuestos tomé y qué le falta.
 
 ## Cómo correrlo
 Necesitas Python 3.10 o superior, Docker Desktop y DBeaver o algún cliente SQL.
