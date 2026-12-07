@@ -8,8 +8,11 @@ def obtener_tarifa(id_service: int) -> tuple[float, float]:
         FROM services s
         JOIN tariffs t ON t.id_market = s.id_market
                       AND t.voltage_level = s.voltage_level
-                      AND (s.voltage_level IN (2, 3) AND t.cdi IS NULL) OR (s.voltage_level NOT IN (2, 3) 
-                       AND t.cdi = s.cdi)
+                      AND (
+                        (s.voltage_level IN (2, 3) AND t.cdi IS NULL)
+                        OR
+                        (s.voltage_level NOT IN (2, 3) AND t.cdi = s.cdi)
+    )
         WHERE s.id_service = %s
     """
     # Abrimos la conexión con PostgreSQL.
