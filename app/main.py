@@ -83,6 +83,53 @@ def calcular_factura(datos: FacturaRequest):
             "EE2": ee2,
             "total": total
         }
-
     except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error))
+     raise HTTPException(status_code=422, detail=str(error))
+
+@app.get("/system-load")
+def carga_del_sistema():
+    filas = consultas.obtener_carga_por_hora()
+    return [
+    {"hora": int(fila[0]), "consumo_kwh": float(fila[1])}
+    for fila in filas
+    ]
+
+
+@app.get("/client-statistics/{service_id}")
+def estadisticas_cliente(service_id: int):
+    fila = consultas.obtener_estadisticas(service_id)
+
+    if fila[0] == 0:
+        raise HTTPException(status_code=404, detail="El servicio no existe o no tiene datos")
+
+    return {
+        "id_service": service_id,
+        "registros": fila[0],
+        "consumo": {
+            "total_kwh": float(fila[1]),
+            "promedio_horario_kwh": float(fila[2]),
+            "maximo_kwh": float(fila[3])
+        },
+        "inyeccion": {
+            "total_kwh": float(fila[4]),
+            "promedio_horario_kwh": float(fila[5]),
+            "maximo_kwh": float(fila[6])
+        }
+    }
+
+
+@app.post("/calculate-concept/{concepto}")
+def calcular_concepto(concepto: str, datos: FacturaRequest):
+    concepto = concepto.upper()
+
+    if concepto not in ["EA", "EC", "EE1", "EE2"]:
+        raise HTTPException(status_code=404, detail="Concepto no válido. Use EA, EC, EE1 o EE2")
+
+    factura = calcular_factura(datos)
+
+    return {
+        "id_service": datos.id_service,
+        "periodo": factura["periodo"],
+        "concepto": concepto,
+        "valor": factura[concepto]
+    }

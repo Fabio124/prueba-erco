@@ -33,9 +33,9 @@ def obtener_consumo_total(id_service: int, inicio: str, fin: str) -> float:
         SELECT COALESCE(SUM(c.value), 0)
         FROM records r
         JOIN consumption c ON c.id_record = r.id_record
-        WHERE r.id_service = %s
-          AND r.record_timestamp >= %s
-          AND r.record_timestamp < %s
+                    WHERE r.id_service = %s
+                    AND r.record_timestamp >= %s
+                    AND r.record_timestamp < %s
     """
     with obtener_conexion() as conexion:
         with conexion.cursor() as cursor:
@@ -49,9 +49,9 @@ def obtener_inyeccion_total(id_service: int, inicio: str, fin: str) -> float:
         SELECT COALESCE(SUM(i.value), 0)
         FROM records r
         JOIN injection i ON i.id_record = r.id_record
-        WHERE r.id_service = %s
-          AND r.record_timestamp >= %s
-          AND r.record_timestamp < %s
+                WHERE r.id_service = %s
+                AND r.record_timestamp >= %s
+                AND r.record_timestamp < %s
     """
     with obtener_conexion() as conexion:
         with conexion.cursor() as cursor:
@@ -69,13 +69,48 @@ def obtener_horas(id_service: int, inicio: str, fin: str):
         FROM records r
         JOIN injection i ON i.id_record = r.id_record
         JOIN xm_data_hourly_per_agent x ON x.record_timestamp = r.record_timestamp
-        WHERE r.id_service = %s
-          AND r.record_timestamp >= %s
-          AND r.record_timestamp < %s
-        ORDER BY r.record_timestamp
+                    WHERE r.id_service = %s
+                    AND r.record_timestamp >= %s
+                    AND r.record_timestamp < %s
+                    ORDER BY r.record_timestamp
     """
     with obtener_conexion() as conexion:
         with conexion.cursor() as cursor:
             cursor.execute(consulta, (id_service, inicio, fin))
             filas = cursor.fetchall()
     return filas
+
+
+def obtener_carga_por_hora():
+    # Suma el consumo de todos los servicios agrupado por hora del día.
+    consulta = """
+        SELECT EXTRACT(HOUR FROM r.record_timestamp) AS hora,
+             SUM(c.value) AS consumo_total
+        FROM records r
+        JOIN consumption c ON c.id_record = r.id_record
+                    GROUP BY hora
+                    ORDER BY hora
+    """
+    with obtener_conexion() as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute(consulta)
+            filas = cursor.fetchall()
+    return filas
+
+
+def obtener_estadisticas(id_service: int):
+    # Resumen de consumo e inyección de un servicio.
+    consulta = """
+        SELECT COUNT(r.id_record),
+               COALESCE(SUM(c.value), 0), COALESCE(AVG(c.value), 0), COALESCE(MAX(c.value), 0),
+               COALESCE(SUM(i.value), 0), COALESCE(AVG(i.value), 0), COALESCE(MAX(i.value), 0)
+        FROM records r
+        LEFT JOIN consumption c ON c.id_record = r.id_record
+        LEFT JOIN injection i ON i.id_record = r.id_record
+        WHERE r.id_service = %s
+    """
+    with obtener_conexion() as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute(consulta, (id_service,))
+            fila = cursor.fetchone()
+    return fila
